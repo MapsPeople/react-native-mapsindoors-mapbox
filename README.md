@@ -2,9 +2,100 @@
 
 ## Documentation
 
-Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/mapbox/2.11.0/index.html) to get an overview of what the MapsIndoors SDK offers.
+Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/mapbox/2.12.0/index.html) to get an overview of what the MapsIndoors SDK offers.
 
 ## Changelog
+
+### [2.12.0] - 2026-11-30
+
+#### Added
+
+- On iOS, the SDK's own text, such as on route markers and in VoiceOver announcements, is available
+  in Arabic
+
+#### Changed
+
+- Updated the MapsIndoors iOS SDK to 4.25.0, with the Mapbox Maps SDK 11.34.1
+- Updated the MapsIndoors Android SDK to 4.25.0, with Mapbox Turf 7.10.1 (from 6.15.0) and the
+  Mapbox Maps SDK for Android 11.35.0, which fixes CVE-2026-111497 in the Brotli library that Mapbox
+  Common bundles
+- On iOS, Mapbox Standard's 3D landmark models are hidden from the zoom level where base-map
+  buildings start to fade, so under a tilted camera they no longer stand in front of a venue's floor
+  plan
+- On iOS, when the route network cannot be downloaded and none is cached,
+  `MPDirectionsService.getRoute` rejects with the cause, such as no connection or a timeout, instead
+  of "Route network not found"
+- On Android, a custom floor selector set with `MapControl.setFloorSelector` should not call its
+  `OnFloorSelectionChangedListener` with a floor it receives through `setSelectedFloorByFloorIndex`.
+  When a `MapControl` call changes the floor, listeners added with
+  `MapControl.addOnFloorUpdateListener` are now called right away, and a second time if the selector
+  reports the floor back
+
+#### Fixed
+
+- On iOS, routes work offline after `MapsIndoors.cacheData`. The solution's route network was not
+  cached with the rest of its data, so offline routes failed with "Route network not found"
+- On iOS, routing picks up a route network that changed on the server after the next load,
+  synchronization or app launch. When the cached route network had been replaced, every route in the
+  venue failed
+- On iOS, offline routes join the route network on the nearest edge on the start's and destination's
+  floor, without a detour, an extra step or a wrong first instruction, and a turn across due south
+  is no longer reported as straight on
+- On iOS, offline routing avoids the way types added with `MPDirectionsService.addAvoidWayType`, as
+  online routing does
+- On iOS, Live Data started with `MapControl.enableLiveData` keeps updating after the connection
+  drops and after the app has been in the background for more than a minute, and each live update is
+  delivered once
+- On iOS, `MapsIndoors.load`, `synchronizeContent` and `cacheData` no longer hang when a file they
+  need is already being downloaded for another call, and reading locations while the SDK reloads or
+  updates them no longer crashes the app
+- On iOS, `MapsIndoors.load` called right after the app launches checks the API key. Until the
+  network status was known, any key was accepted
+- On iOS, `MPDisplayRule.reset()` on the display rule of a floor, building or venue no longer shows
+  it on the map
+- On iOS, when `MapControl.setFilter` is called again before the camera has moved for the previous
+  filter, only the latest filter moves the camera
+- On iOS, in a language the SDK has no translation for, its text shows in English instead of
+  internal keys, and in right-to-left languages the floor-change arrow on a route points at the
+  destination floor
+- On iOS, where point locations overlap, the same one is shown on top on every launch of the app
+- On Android, `MapsIndoors.synchronizeContent` rejects when part of the solution's data fails to
+  load. It never settled
+- On Android, `MapsIndoors.load` right after `MapsIndoors.destroy` no longer fails or stalls.
+  Calling `MapsIndoors.destroy` again shortly after a reload, or loading a solution with another API
+  key while event logging is on, no longer crashes the app
+- On Android, a failed load or synchronization no longer leaves every later request with a
+  100-second timeout
+- On Android, when `MapsIndoors.load` loads another solution while the map stays on screen, and a
+  floor is selected before the camera reaches the new venue, the new solution's floor plan is shown.
+  Its tiles were missing until the floor changed
+- On Android, listeners added with `MapControl.addOnFloorUpdateListener` are called when a
+  `MapControl` call such as `goTo` or `setFilter` changes the floor while the floor selector is
+  hidden, while no building is in focus, or with a custom floor selector set with
+  `MapControl.setFloorSelector` that does not report the change back
+- On Android, when a display rule's icon is changed and the new icon fails to load, for example
+  offline, the map keeps the previous icon instead of showing the location type's icon
+- On iOS, after a floor change, the previous floor's wall shadows no longer stay on the map until
+  the camera moves
+- On iOS, a flat label turns with the camera when the map is rotated without zooming
+- On iOS, overlapping rooms of the same size no longer swap which one is drawn on top
+- On iOS, when the camera is fitted to a route or to bounds with uneven padding from
+  `MapControl.setMapPadding`, such as a bottom sheet, the route sits in the middle of the space the
+  padding leaves
+- On iOS, an open info window moves with its location when the map is rendered again
+- On iOS, the accuracy circle around the user's position is drawn at its display rule's opacity
+- On iOS, the map no longer crashes intermittently when it draws location markers
+- On iOS, a route shown or cleared right after the map is created is applied once the map style has
+  loaded. It was dropped
+- On iOS, when zooming back in from the overview, 3D models and floor plans appear as soon as the
+  zoom enters their range
+- On iOS, routes that combine indoor and outdoor travel choose a venue's exit and entrance by the
+  travel costs from the origin, and no longer fail when one origin and destination pair cannot be
+  routed or the query has a departure or arrival time
+- On Android, with clustering on, clusters stay clustered up to the map's maximum zoom, as on Google
+  Maps
+- On Android, the map no longer does extra work on the main thread, on every update, for each
+  location without a 2D model
 
 ### [2.11.0] - 2026-11-10
 
