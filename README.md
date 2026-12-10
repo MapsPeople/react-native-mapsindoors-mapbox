@@ -2,9 +2,30 @@
 
 ## Documentation
 
-Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/mapbox/2.12.0/index.html) to get an overview of what the MapsIndoors SDK offers.
+Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/mapbox/3.0.0/index.html) to get an overview of what the MapsIndoors SDK offers.
 
 ## Changelog
+
+### [3.0.0] - 2026-12-10
+
+#### Changed
+
+- **Breaking on iOS:** the MapsIndoors iOS SDK 4.26.1 requires Swift Package Manager. Migrate
+  CocoaPods apps to React Native's SwiftPM integration before upgrading. See [iOS](#ios) or [Expo](#expo).
+- Updated Mapbox Maps SDK for iOS to 11.35.0 and MapsIndoors Android SDK to 4.26.0.
+
+#### Added
+
+- On iOS, `MPMapConfig.expandedTapAreaEnabled` controls whether taps can reach beyond a marker's icon.
+  Use `MapControl.setExpandedTapAreaEnabled` and `getExpandedTapAreaEnabled` to change or read it after map creation.
+- On Android, a solution can show restricted rooms as unlabeled shapes by enabling its restricted-room display rule in the CMS.
+
+#### Fixed
+
+- On iOS, a position received while the Mapbox style is loading now displays the blue dot once the style is ready, even if the app sends no further position updates.
+- On iOS, concurrent attempts to register the same offline dataset now reuse it in `MapsIndoors.cacheData` and `MapsIndoors.setBaseMapTilesEnabled`.
+- On Android, a non-animated `MapControl.goTo` that interrupts an animation keeps the camera at the new destination.
+- On Android, Live Data resumes after a network interruption while the app stays in the foreground.
 
 ### [2.12.0] - 2026-11-30
 
@@ -310,39 +331,22 @@ Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/refe
 
 ## Getting started
 
-`$ npm install @mapsindoors/react-native-maps-indoors-mapbox`
+From the app root, install the package:
+
+```sh
+npm install @mapsindoors/react-native-maps-indoors-mapbox
+```
 
 ### iOS
 
-The MapsIndoors SDK requires iOS 16.0, so make sure that your podfile is configured for iOS 16.0.
-Disable flipper and add `use_frameworks!` as well as adding config.build_settings to post install
-script.
+Use React Native's experimental SwiftPM integration. We verified React Native 0.88.2 with an iOS
+deployment target of 16.4. The MapsIndoors package itself requires iOS 16 or later. All native
+modules in the app must support SwiftPM.
 
-```pod
-platform :ios, '16.0'
-
-flipper_config = FlipperConfiguration.disabled
-
-target 'MyApp' do
-  use_frameworks!
-
-  post_install do |installer|
-  ...
-  installer.pods_project.targets.each do |target|
-    target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
-    end
-   end
-end
-...
-```
-
-#### Swift Package Manager (experimental)
-
-React Native 0.88 can build an iOS app without CocoaPods: run `npx react-native spm` in the app's
-`ios` folder. This package ships a `Package.swift` for that mode; CocoaPods stays supported. It needs
-iOS 16 and no extra setup. Verified on a bare React Native 0.88 app, not on Expo or with
-`app.plugin.js`.
+From the bare app's `ios` folder, run `npx react-native spm`. To convert an existing CocoaPods
+project, save your project changes first and run `npx react-native spm add --deintegrate`.
+React Native autolinks the module and resolves the native SDK version in its `Package.swift`.
+A manual Xcode package addition is unnecessary.
 
 #### Providing API key
 
@@ -350,13 +354,15 @@ Navigate to your application settings and add your Mapbox public access token to
 
 ### Android
 
+Use `compileSdk` 36 or later and Android Gradle Plugin 8.9.3 or later.
+
 #### Android Mapbox Setup
 
 ​
 To get the underlying Mapbox to function, you need to perform the following steps:
 ​
 
-1. Navigate to `android/app/src/main/res/value`.
+1. Navigate to `android/app/src/main/res/values`.
 2. Create a file in this folder called `mapbox_access_token.xml`.
 3. Copy and paste the below code snippet and replace `YOUR_KEY_HERE` with your Mapbox api key.
 ​
@@ -391,51 +397,23 @@ allprojects {
 
 ### Expo
 
-This library implements native modules and can't be used with ExpoGO, developments build is required [Delopment Builds](https://docs.expo.dev/develop/development-builds/introduction/)
-
-To build and run correctly, the native ios linkage is required to be set as dynamic
-(`useFrameworks: "dynamic"`). Project configuration can be done with the expo module
-expo-build-properties.
-
-with npx :  
-`$ npx expo install expo-build-properties`
-
-with npm :  
-`$ npm install expo-build-properties`
-
-with yarn :  
-`$ yarn add expo-build-properties`
-
-This library includes an expo plugin to support native integration.
-To enable it, you need to add the configuration in your expo configuration.
+For the iOS SwiftPM preview, use Expo SDK 58.1.2 with React Native 0.88.2 and a native app build. Expo Go does not include MapsIndoors. Enable the SwiftPM experiment and configure the Mapbox public access token:
 
 ```json
-// app.json
-
 {
   "expo": {
-    // ... your configuration
+    "experiments": { "swiftPackageManager": true },
     "plugins": [
       [
-        "expo-build-properties",
-        {
-          "ios": {
-            "deploymentTarget": "16.0",
-            "useFrameworks": "dynamic"
-          }
-        }
-      ],
-      [
-        "@mapsindoors/react-native-maps-indoors-mapbox/app.plugin.js", // plugin ref
-        {
-          "publicToken": "PUBLIC_TOKEN", // your map public token
-          "staticPods": true // OPTIONAL, add if your project uses static linkage for pods (ex: "useFrameworks": "static" with expo-build-properties)
-        }
+        "@mapsindoors/react-native-maps-indoors-mapbox/app.plugin.js",
+        { "publicToken": "YOUR_MAPBOX_PUBLIC_TOKEN" }
       ]
     ]
   }
 }
 ```
+
+Run `npx expo prebuild --platform ios` on macOS and build the generated project. Every native dependency in the app must support Expo's SwiftPM integration. In our SDK 58.1.2 test, adding `expo-dev-client` prevented autolinking because its native dependencies lacked SwiftPM support. [Expo SDK 58 release notes](https://expo.dev/changelog/sdk-58#swift-package-manager-builds)
 
 ## Usage
 
@@ -544,4 +522,5 @@ const changeTypePolygonColor = async (type: string, color: string) => {
 }
 ```
 
+[3.0.0]: https://github.com/MapsPeople/react-native-mapsindoors-mapbox/compare/2.12.0...3.0.0
 [2.8.0]: https://github.com/MapsPeople/react-native-mapsindoors-mapbox/compare/2.7.0...2.8.0

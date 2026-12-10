@@ -6,14 +6,15 @@ import MapsIndoorsCore
 import MapsIndoorsMapbox
 import MapboxMaps
 
+// The separate Objective-C bridge target links this class by name.
 @objc(MapsIndoorsViewManager)
-class MapsIndoorsViewManager : RCTViewManager {
-    @objc override static func requiresMainQueueSetup() -> Bool {return true}
+public class MapsIndoorsViewManager: RCTViewManager {
+    @objc public override static func requiresMainQueueSetup() -> Bool {return true}
     
     var mapView: MapView? = nil
 
     
-    override func view() -> UIView! {
+    public override func view() -> UIView! {
         MapboxOptions.accessToken = Bundle.main.object(forInfoDictionaryKey: "MBXAccessToken") as? String ?? ""
         let cameraOptions = CameraOptions(
                             center: CLLocationCoordinate2D(latitude: 0, longitude: 0),
