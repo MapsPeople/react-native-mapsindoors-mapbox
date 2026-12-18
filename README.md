@@ -2,9 +2,33 @@
 
 ## Documentation
 
-Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/mapbox/3.0.0/index.html) to get an overview of what the MapsIndoors SDK offers.
+Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/mapbox/3.0.1/index.html) to get an overview of what the MapsIndoors SDK offers.
 
 ## Changelog
+
+### [3.0.1] - 2026-12-18
+
+#### Changed
+
+- Updated the MapsIndoors Android SDK to 4.27.0.
+- On Android, camera moves that the SDK makes, such as `MapControl.goTo`, cluster zoom and route
+  framing, now follow the device's "Remove animations" setting. When it is on, the camera jumps
+  instead of animating.
+
+#### Fixed
+
+- On Android, after you reload the same solution with a user role applied, removing that role with
+  `MapsIndoors.applyUserRoles` removes its restricted rooms from search and selection again.
+- On Android, after you switch solutions, location icons no longer go missing and `MapsIndoors.load`
+  no longer fails to resolve.
+- On Android, switching solutions while the map renders a label no longer crashes the app.
+- On Android, taps near the corner of a polygon select the right location more reliably. Where two
+  locations overlap near such a corner, a tap there can now select the other location.
+- On Android, `showMapMarkers: false` and `showRoadLabels: false` in `MPMapConfig` stay in effect
+  after the default MapsIndoors style reloads.
+- On Android, 3D models whose asset URLs contain spaces or other percent-encoded characters now render.
+- On Android, when `MapControl.create` runs again on the same map, 3D buildings that the previous
+  `MapControl` faded or hid get their original look back.
 
 ### [3.0.0] - 2026-12-10
 
@@ -522,5 +546,6 @@ const changeTypePolygonColor = async (type: string, color: string) => {
 }
 ```
 
+[3.0.1]: https://github.com/MapsPeople/react-native-mapsindoors-mapbox/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/MapsPeople/react-native-mapsindoors-mapbox/compare/2.12.0...3.0.0
 [2.8.0]: https://github.com/MapsPeople/react-native-mapsindoors-mapbox/compare/2.7.0...2.8.0
